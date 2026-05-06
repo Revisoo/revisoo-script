@@ -1,0 +1,15 @@
+# Syllo Script Configuration
+# Copy this file to config.yaml and fill in your values.
+
+username: your_username_here
+api_url: https://your-syllo-instance.com
+claude_conversation_url: https://claude.ai/chat/paste-your-conversation-url-here
+study_plan_path: ./study_plan.json
+notes_output_dir: ./notes
+
+# Time slots when the script will attempt to run (24h format)
+# The script retries up to 3 times per slot before marking it failed.
+schedule_slots:
+  - "09:00"
+  - "14:00"
+  - "20:00"
