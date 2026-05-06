@@ -1,0 +1,8 @@
+pyyaml==6.0.1
+python-frontmatter==1.1.0
+requests==2.31.0
+click==8.1.7
+pyperclip==1.8.2
+pytest==8.2.0
+pytest-mock==3.14.0
+requests-mock==1.12.1

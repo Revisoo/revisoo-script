@@ -1,0 +1,18 @@
+{
+  "syllabus_id": "cs101",
+  "title": "Computer Science Fundamentals",
+  "weeks": [
+    {
+      "week_number": 1,
+      "topics": [
+        { "day": 1, "topic": "Binary Trees" },
+        { "day": 2, "topic": "Graph Traversal" },
+        { "day": 3, "topic": "Dynamic Programming" },
+        { "day": 4, "topic": "Sorting Algorithms" },
+        { "day": 5, "topic": "Hash Maps" },
+        { "day": 6, "topic": "Recursion" }
+      ]
+    }
+  ],
+  "start_date": "2026-05-06"
+}
