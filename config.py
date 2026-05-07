@@ -1,7 +1,7 @@
 import yaml
 from pathlib import Path
 
-API_URL = "https://revisoo-app-production.up.railway.app"
+API_URL = "https://revisoo-app.up.railway.app"
 
 REQUIRED_FIELDS = ["username", "api_provider", "study_plan_path", "notes_output_dir", "schedule_slots"]
 
