@@ -4,9 +4,11 @@ import click
 from pathlib import Path
 from typing import Optional
 
+import json
+
 from config import load_config, ConfigError
 from plan_parser import get_todays_segment, PlanError
-from browser_launcher import build_prompt, launch
+from note_generator import generate_note
 from note_pusher import push_note, NoteError
 from scheduler import setup
 
@@ -14,18 +16,6 @@ CONFIG_PATH = "config.yaml"
 MAX_RETRIES = 3
 RETRY_DELAY_SECONDS = 30
 
-
-def _find_note_file(notes_dir: str) -> Optional[str]:
-    notes_path = Path(notes_dir)
-    if not notes_path.exists():
-        return None
-    import time as _time
-    candidates = sorted(
-        [f for f in notes_path.glob("*.md") if _time.time() - f.stat().st_mtime < 7200],
-        key=lambda f: f.stat().st_mtime,
-        reverse=True,
-    )
-    return str(candidates[0]) if candidates else None
 
 
 @click.group()
@@ -52,28 +42,32 @@ def run(config: str):
     day_label = f"Day {segment['day']}" if segment["day"] else "Weekly Review"
     click.echo(f"\n📚 Today: {segment['topic']} (Week {segment['week']}, {day_label})")
 
+    with open(cfg["study_plan_path"]) as f:
+        plan = json.load(f)
+
+    provider = cfg["api_provider"].lower()
+    api_key = cfg[f"{provider}_api_key"]
+
     for attempt in range(1, MAX_RETRIES + 1):
         click.echo(f"\nAttempt {attempt}/{MAX_RETRIES}")
         try:
-            prompt = build_prompt(segment, cfg["username"])
-            launch(cfg["claude_conversation_url"], prompt)
-
-            note_path = _find_note_file(cfg["notes_output_dir"])
-            if not note_path:
-                click.echo("No .md file found in notes directory. Save your note there and try again.")
-                if attempt < MAX_RETRIES:
-                    time.sleep(RETRY_DELAY_SECONDS)
-                continue
+            note_path = generate_note(
+                segment=segment,
+                plan=plan,
+                username=cfg["username"],
+                notes_dir=cfg["notes_output_dir"],
+                provider=provider,
+                api_key=api_key,
+            )
+            click.echo(f"  Saved to: {note_path}")
 
             result = push_note(note_path, cfg["api_url"])
             click.echo(f"\n✓ Note pushed successfully!")
             click.echo(f"  View at: {cfg['api_url'].rstrip('/')}/notes/{cfg['username']}")
-            if "valid_until" in result:
-                click.echo(f"  Valid until: {result['valid_until']}")
             sys.exit(0)
 
-        except NoteError as e:
-            click.echo(f"Note error: {e}", err=True)
+        except Exception as e:
+            click.echo(f"Error: {e}", err=True)
             if attempt < MAX_RETRIES:
                 click.echo(f"Retrying in {RETRY_DELAY_SECONDS}s…")
                 time.sleep(RETRY_DELAY_SECONDS)

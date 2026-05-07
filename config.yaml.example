@@ -1,14 +1,23 @@
-# Syllo Script Configuration
+# Revisoo Script Configuration
 # Copy this file to config.yaml and fill in your values.
 
+# Your username from https://tryrevisoo.vercel.app/claim
 username: your_username_here
-api_url: https://your-syllo-instance.com
-claude_conversation_url: https://claude.ai/chat/paste-your-conversation-url-here
+
+# AI provider for note generation — choose 'groq' or 'gemini'
+api_provider: groq
+
+# API keys — fill in the one that matches your api_provider (leave the other blank)
+# Get a free Groq key at: https://console.groq.com/keys
+groq_api_key: your_groq_api_key_here
+
+# Get a free Gemini key at: https://aistudio.google.com/apikey
+gemini_api_key:
+
 study_plan_path: ./study_plan.json
 notes_output_dir: ./notes
 
-# Time slots when the script will attempt to run (24h format)
-# The script retries up to 3 times per slot before marking it failed.
+# Time slots when the script will run automatically (24h format)
 schedule_slots:
   - "09:00"
   - "14:00"
