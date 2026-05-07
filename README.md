@@ -1,167 +1,130 @@
 # Revisoo Script
 
-Generates daily AI study notes and publishes them to [tryrevisoo.vercel.app](https://tryrevisoo.vercel.app). The script opens Claude.ai, helps you create notes, and pushes them to your public page automatically.
+> Generate rich AI study notes from your syllabus and publish them automatically to your public Revisoo page - every day, no effort required.
+
+**Live platform:** [tryrevisoo.vercel.app](https://tryrevisoo.vercel.app)
 
 ---
 
-## What you need
+## How it works
 
-- A Mac or Windows computer
-- Python 3.10 or newer — [download here](https://www.python.org/downloads/)
-- A free [Claude.ai](https://claude.ai) account (the free plan works)
-- A claimed username on [tryrevisoo.vercel.app/claim](https://tryrevisoo.vercel.app/claim)
+You configure a study plan once. The script runs on a schedule, picks today's topic, calls the Groq or Gemini API to generate a detailed note (600+ words, real examples, structured sections), and pushes it to your public notes page. No browser, no copy-paste.
 
 ---
 
-## Step 1 — Claim your username
+## Requirements
 
-Go to **[tryrevisoo.vercel.app/claim](https://tryrevisoo.vercel.app/claim)** and pick a handle. This is your public identity on the leaderboard and your notes page.
+- Python 3.9+
+- A free [Groq](https://console.groq.com/keys) or [Gemini](https://aistudio.google.com/apikey) API key
+- A claimed username at [tryrevisoo.vercel.app/claim](https://tryrevisoo.vercel.app/claim)
 
 ---
 
-## Step 2 — Download the script
+## Setup
 
-**Option A — Git (recommended if you have it):**
+### 1. Claim your handle
+
+Go to [tryrevisoo.vercel.app/claim](https://tryrevisoo.vercel.app/claim) and pick a username. This is your public identity - your notes will live at `/notes/your_username`.
+
+### 2. Clone the repo
+
 ```bash
 git clone https://github.com/Revisoo/revisoo-script.git
 cd revisoo-script
 ```
 
-**Option B — No git:** Download the ZIP from GitHub, unzip it, and open a terminal in that folder.
+No git? Download the ZIP from GitHub, unzip it, and open a terminal in that folder.
 
----
-
-## Step 3 — Install dependencies
-
-Open a terminal in the `revisoo-script` folder and run:
+### 3. Install dependencies
 
 ```bash
-# Create a virtual environment
 python3 -m venv .venv
+source .venv/bin/activate      # Mac / Linux
+# .venv\Scripts\activate       # Windows
 
-# Activate it
-source .venv/bin/activate        # Mac / Linux
-.venv\Scripts\activate           # Windows
-
-# Install packages
 pip install -r requirements.txt
 ```
 
----
-
-## Step 4 — Configure
+### 4. Configure
 
 ```bash
 cp config.yaml.example config.yaml
 ```
 
-Open `config.yaml` in any text editor and fill in three things:
+Open `config.yaml` and fill in:
 
 ```yaml
-username: your_username_here    # ← the handle you claimed in Step 1
-api_provider: groq              # ← 'groq' or 'gemini'
-groq_api_key: your_key_here    # ← paste your key here
+username: your_username          # handle you claimed in step 1
+api_provider: groq               # 'groq' or 'gemini'
+groq_api_key: your_key_here     # get free key at console.groq.com/keys
 ```
 
+Only fill in the key for the provider you chose. Leave the other blank.
+
 **Getting a free API key:**
+- **Groq** (recommended - fast, generous free tier): [console.groq.com/keys](https://console.groq.com/keys)
+- **Gemini**: [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
-- **Groq** (recommended — fast and free): [console.groq.com/keys](https://console.groq.com/keys) → sign up → Create API Key
-- **Gemini**: [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → Create API Key
+### 5. Create your study plan
 
-Only fill in the key for whichever provider you chose. Leave the other one blank.
-
-Everything else (`study_plan_path`, `notes_output_dir`, `schedule_slots`) can stay as-is to start.
-
----
-
-## Step 5 — Set up your study plan
-
-**The easy way — let Claude generate it for you:**
-
-1. Open `study_plan_prompt.txt` (included in this folder)
-2. Fill in the three placeholders — your syllabus/topics, duration, and frequency
-3. Paste the whole thing into [claude.ai](https://claude.ai)
-4. Copy the JSON it gives you and save it as `study_plan.json` in this folder
-
-That's it. Claude will distribute your topics across weeks in a logical order.
-
-**Or do it manually:**
+Copy the example and edit it, or paste `study_plan_prompt.txt` into Claude/ChatGPT to generate one from your syllabus automatically.
 
 ```bash
 cp study_plan.json.example study_plan.json
 ```
 
-Then open `study_plan.json` and edit it. The format looks like this:
+The format:
 
 ```json
 {
-  "syllabus_id": "cs101",
-  "title": "Computer Science Fundamentals",
+  "syllabus_id": "system-design",
+  "title": "System Design Fundamentals",
   "start_date": "2026-05-07",
   "weeks": [
     {
       "week_number": 1,
       "topics": [
-        { "day": 1, "topic": "Binary Trees" },
-        { "day": 2, "topic": "Graph Traversal" },
-        { "day": 3, "topic": "Dynamic Programming" },
-        { "day": 4, "topic": "Hash Tables" },
-        { "day": 5, "topic": "Sorting Algorithms" },
-        { "day": 6, "topic": "Recursion" }
+        { "day": 1, "topic": "What is System Design?" },
+        { "day": 2, "topic": "Load Balancing" },
+        { "day": 3, "topic": "Caching" },
+        { "day": 4, "topic": "Databases and Replication" },
+        { "day": 5, "topic": "Message Queues" },
+        { "day": 6, "topic": "CAP Theorem" }
       ]
     }
   ]
 }
 ```
 
-- `start_date` — today's date in `YYYY-MM-DD` format
-- Day 7 of each week is automatically a **weekly review** — no entry needed
+- `start_date` - today's date in `YYYY-MM-DD` format
+- Day 7 is automatically a weekly review - no entry needed
 - Add as many weeks as your course has
 
----
-
-## Step 6 — Create the notes folder
-
-```bash
-mkdir notes
-```
-
----
-
-## Step 7 — First-time setup
+### 6. Run setup
 
 ```bash
 python syllo.py init
 ```
 
-This validates your config and installs a scheduler so the script runs automatically at the times set in `schedule_slots` (default: 9am, 2pm, 8pm).
+Validates your config and installs the daily schedule (default: 9am, 2pm, 8pm - set in `schedule_slots`).
 
----
-
-## Step 8 — Test a manual run
+### 7. Test it
 
 ```bash
 python syllo.py run
 ```
 
-The script will:
-1. Figure out today's topic from your study plan
-2. Load context from your previously generated notes
-3. Call the AI API (Groq or Gemini) and generate your notes automatically
-4. Save the note to the `notes/` folder
-5. Push it to your public page at `tryrevisoo.vercel.app/notes/your_username`
-
-No browser, no copy-paste — fully automatic.
+This generates today's note and pushes it to your page. Check it at `tryrevisoo.vercel.app/notes/your_username`.
 
 ---
 
 ## Commands
 
 | Command | What it does |
-|---------|-------------|
-| `python syllo.py init` | First-time setup — validates config and installs the scheduler |
+|---|---|
+| `python syllo.py init` | First-time setup - validates config, installs scheduler |
 | `python syllo.py run` | Run today's note session manually |
-| `python syllo.py schedule` | Re-install the scheduler (run after changing `schedule_slots`) |
+| `python syllo.py schedule` | Reinstall the scheduler (after changing `schedule_slots`) |
 
 ---
 
@@ -176,10 +139,14 @@ pip install -r requirements.txt
 
 ## Troubleshooting
 
-**"Config file not found"** — Make sure you ran `cp config.yaml.example config.yaml` and are running the command from inside the `revisoo-script` folder.
+**"Config file not found"**
+Run `cp config.yaml.example config.yaml` and make sure you're running commands from inside the `revisoo-script` folder.
 
-**"Missing required config field"** — Open `config.yaml` and check that `username` and `claude_conversation_url` are filled in (not left as the placeholder text).
+**"User not found" on push**
+Your username in `config.yaml` must exactly match the one you claimed at `/claim`.
 
-**"No .md file found"** — After Claude generates your notes, save the file into the `notes/` folder inside the `revisoo-script` directory. The script looks there for files modified in the last 2 hours.
+**"Missing required config field"**
+Open `config.yaml` and check that `username`, `api_provider`, and the matching API key are all filled in.
 
-**Script won't start / Python not found** — Make sure Python 3.10+ is installed and your virtual environment is activated (`source .venv/bin/activate` on Mac/Linux).
+**Python not found / script won't start**
+Make sure Python 3.9+ is installed and your virtual environment is active (`source .venv/bin/activate` on Mac/Linux, `.venv\Scripts\activate` on Windows).
