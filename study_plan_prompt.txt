@@ -1,0 +1,33 @@
+I need you to generate a study_plan.json file for me to use with the Revisoo learning script.
+
+Here are my details:
+- Syllabus / subject: [PASTE YOUR SYLLABUS OR LIST OF TOPICS HERE]
+- Duration: [e.g. 8 weeks, 3 months, 1 semester]
+- Frequency: [e.g. 5 days a week, every day, weekdays only]
+- Start date: [e.g. 2026-05-07]
+
+Generate a study_plan.json in exactly this format — no extra fields, no markdown, just the raw JSON:
+
+{
+  "syllabus_id": "short-lowercase-id",
+  "title": "Full Subject Title",
+  "start_date": "YYYY-MM-DD",
+  "weeks": [
+    {
+      "week_number": 1,
+      "topics": [
+        { "day": 1, "topic": "Topic Name" },
+        { "day": 2, "topic": "Topic Name" },
+        ...up to day 6 based on my frequency
+      ]
+    },
+    ...repeat for each week
+  ]
+}
+
+Rules:
+- Each week has topics for days 1–6 maximum (day 7 is automatically a weekly review, do not include it)
+- If my frequency is less than 6 days, only include that many day entries per week
+- Distribute topics logically — foundational topics first, advanced later
+- Topic names should be specific and concise (3–6 words)
+- syllabus_id should be a short slug like "ml-fundamentals" or "ib-economics"

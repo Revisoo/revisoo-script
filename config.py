@@ -1,7 +1,9 @@
 import yaml
 from pathlib import Path
 
-REQUIRED_FIELDS = ["username", "api_url", "claude_conversation_url", "study_plan_path", "notes_output_dir", "schedule_slots"]
+API_URL = "https://revisoo-app-production.up.railway.app"
+
+REQUIRED_FIELDS = ["username", "api_provider", "study_plan_path", "notes_output_dir", "schedule_slots"]
 
 
 class ConfigError(Exception):
@@ -19,5 +21,15 @@ def load_config(path: str = "config.yaml") -> dict:
     for field in REQUIRED_FIELDS:
         if field not in config or not config[field]:
             raise ConfigError(f"Missing required config field: '{field}'")
+
+    config["api_url"] = API_URL
+
+    provider = config.get("api_provider", "").lower()
+    if provider not in ("groq", "gemini"):
+        raise ConfigError("api_provider must be 'groq' or 'gemini'.")
+
+    key_field = f"{provider}_api_key"
+    if not config.get(key_field):
+        raise ConfigError(f"Missing '{key_field}' in config for provider '{provider}'.")
 
     return config

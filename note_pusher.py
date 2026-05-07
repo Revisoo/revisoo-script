@@ -1,3 +1,5 @@
+from datetime import datetime, timezone, timedelta
+
 import frontmatter
 import requests
 from pathlib import Path
@@ -25,8 +27,7 @@ def validate_note(note_path: str) -> dict:
 def push_note(note_path: str, api_url: str) -> dict:
     meta = validate_note(note_path)
 
-    with open(note_path) as f:
-        content = f.read()
+    post = frontmatter.load(note_path)
 
     payload = {
         "username": meta["username"],
@@ -35,16 +36,23 @@ def push_note(note_path: str, api_url: str) -> dict:
         "week_number": int(meta["week_number"]),
         "day_number": meta.get("day_number"),
         "note_type": meta["note_type"],
-        "content": content,
+        "content": post.content,
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
     }
 
     try:
         response = requests.post(f"{api_url}/api/v1/notes", json=payload, timeout=15)
         response.raise_for_status()
     except requests.HTTPError:
-        detail = response.json().get("detail", response.text)
+        try:
+            detail = response.json().get("detail", response.text)
+        except Exception:
+            detail = response.text or f"HTTP {response.status_code}"
         raise NoteError(f"Backend rejected the note: {detail}")
     except requests.RequestException as e:
         raise NoteError(f"Could not reach backend: {e}")
 
-    return response.json()
+    try:
+        return response.json()
+    except Exception:
+        return {}
